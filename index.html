@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Airport Weather Monitor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --green: #10b981;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+  }
+
+  header {
+    max-width: 900px;
+    margin: 0 auto 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+  }
+
+  .logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: var(--accent2);
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--green);
+    letter-spacing: 0.1em;
+  }
+
+  .live-dot::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    max-width: 900px;
+    margin: 0 auto 0.5rem;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  h1 span { color: var(--accent); font-weight: 500; }
+
+  .subtitle {
+    max-width: 900px;
+    margin: 0 auto 2.5rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+  }
+
+  .grid {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: #2d4a6e; }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0.6;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .city-name {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .icao {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent2);
+    background: rgba(6, 182, 212, 0.1);
+    border: 1px solid rgba(6, 182, 212, 0.2);
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  .flag { font-size: 1.4rem; margin-bottom: 0.5rem; display: block; }
+
+  .temp-display {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 2.2rem;
+    font-weight: 500;
+    line-height: 1;
+    margin: 0.75rem 0 0.25rem;
+    color: #fff;
+  }
+
+  .temp-f {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .station-name {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .loading { color: var(--muted); font-size: 1.5rem; }
+
+  footer {
+    max-width: 900px;
+    margin: 3rem auto 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SkyTrack Monitor</div>
+  <div class="live-dot">LIVE</div>
+</header>
+
+<h1 style="max-width:900px;margin:0 auto 0.5rem">Airport <span>Temperature</span> Monitor</h1>
+<p class="subtitle">Real-time surface temperatures at 6 international airports · Powered by Windy.com</p>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  <span>Data: Windy.com Point Forecast API · Updated hourly</span>
+  <span><a href="https://windy.com" target="_blank">windy.com</a></span>
+</footer>
+
+<script>
+const STATIONS = [
+  { city: "Ankara",    flag: "🇹🇷", icao: "LTAC", name: "Esenboğa International Airport",        lat: 40.1281,  lon:  32.9951 },
+  { city: "Warsaw",    flag: "🇵🇱", icao: "EPWA", name: "Warsaw Chopin Airport",                  lat: 52.1657,  lon:  20.9671 },
+  { city: "Milan",     flag: "🇮🇹", icao: "LIMC", name: "Milan Malpensa International Airport",   lat: 45.6306,  lon:   8.7231 },
+  { city: "São Paulo", flag: "🇧🇷", icao: "SBGR", name: "Guarulhos International Airport",        lat: -23.4356, lon: -46.4731 },
+  { city: "Toronto",   flag: "🇨🇦", icao: "CYYZ", name: "Toronto Pearson International Airport",  lat: 43.6777,  lon: -79.6248 },
+  { city: "Munich",    flag: "🇩🇪", icao: "EDDM", name: "Munich Airport",                         lat: 48.3537,  lon:  11.7860 }
+];
+
+const grid = document.getElementById('grid');
+
+STATIONS.forEach(s => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + s.icao;
+  card.innerHTML = `
+    <span class="flag">${s.flag}</span>
+    <div class="card-header">
+      <span class="city-name">${s.city}</span>
+      <span class="icao">${s.icao}</span>
+    </div>
+    <div class="temp-display loading" id="temp-${s.icao}">--.-°C</div>
+    <div class="temp-f" id="tempf-${s.icao}">-- °F</div>
+    <div class="station-name">${s.name}</div>
+  `;
+  grid.appendChild(card);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ts = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  document.querySelector('.subtitle').textContent =
+    `Real-time surface temperatures at 6 international airports · Powered by Windy.com · ${ts}`;
+});
+</script>
+</body>
+</html>
